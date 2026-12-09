@@ -1,3 +1,5 @@
+use irori::echo;
+
 fn main() {
-    println!("irori");
+    println!("{}", echo("wakimae"));
 }
