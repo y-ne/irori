@@ -1,3 +1,56 @@
+Oban tables with `\dt`
+
+```
+List of tables
+Schema |       Name        | Type  | Owner
+--------+-------------------+-------+-------
+public | oban_jobs         | table | irori
+public | oban_peers        | table | irori
+public | schema_migrations | table | irori
+(3 rows)
+```
+
+`\d oban_jobs`
+
+```
+Table "public.oban_jobs"
+Column    |            Type             | Collation | Nullable |                Default
+--------------+-----------------------------+-----------+----------+---------------------------------------
+id           | bigint                      |           | not null | nextval('oban_jobs_id_seq'::regclass)
+state        | oban_job_state              |           | not null | 'available'::oban_job_state
+queue        | text                        |           | not null | 'default'::text
+worker       | text                        |           | not null |
+args         | jsonb                       |           | not null | '{}'::jsonb
+errors       | jsonb[]                     |           | not null | ARRAY[]::jsonb[]
+attempt      | integer                     |           | not null | 0
+max_attempts | integer                     |           | not null | 20
+inserted_at  | timestamp without time zone |           | not null | timezone('UTC'::text, now())
+scheduled_at | timestamp without time zone |           | not null | timezone('UTC'::text, now())
+attempted_at | timestamp without time zone |           |          |
+completed_at | timestamp without time zone |           |          |
+attempted_by | text[]                      |           |          |
+discarded_at | timestamp without time zone |           |          |
+priority     | integer                     |           | not null | 0
+tags         | text[]                      |           |          | ARRAY[]::text[]
+meta         | jsonb                       |           |          | '{}'::jsonb
+cancelled_at | timestamp without time zone |           |          |
+Indexes:
+"oban_jobs_pkey" PRIMARY KEY, btree (id)
+"oban_jobs_args_index" gin (args)
+"oban_jobs_meta_index" gin (meta)
+"oban_jobs_state_cancelled_at_index" btree (state, cancelled_at)
+"oban_jobs_state_discarded_at_index" btree (state, discarded_at)
+"oban_jobs_state_queue_priority_scheduled_at_id_index" btree (state, queue, priority, scheduled_at, id)
+Check constraints:
+"attempt_range" CHECK (attempt >= 0 AND attempt <= max_attempts)
+"non_negative_priority" CHECK (priority >= 0) NOT VALID
+"positive_max_attempts" CHECK (max_attempts > 0)
+"queue_length" CHECK (char_length(queue) > 0 AND char_length(queue) < 128)
+"worker_length" CHECK (char_length(worker) > 0 AND char_length(worker) < 128)
+```
+
+Oban After `mix ecto.migrate`
+
 ```
 21:59:38.131 [info] == Running 20261212144922 IroriEx.Repo.Migrations.AddObanJobsTable.up/0
 
