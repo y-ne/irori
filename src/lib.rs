@@ -1,3 +1,18 @@
-mod echo;
+use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 
-pub use echo::echo;
+pub fn echo(s: &str) -> String {
+    s.to_string()
+}
+
+pub async fn connect(database_url: &str) -> Result<PgPool, sqlx::Error> {
+    PgPoolOptions::new()
+        .max_connections(5)
+        .connect(database_url)
+        .await
+}
+
+pub async fn ping(pool: &PgPool) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT 1").execute(pool).await?;
+    Ok(())
+}
