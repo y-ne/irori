@@ -13,8 +13,6 @@ pub async fn connect(database_url: &str) -> Result<PgPool, sqlx::Error> {
 }
 
 pub async fn ping(pool: &PgPool) -> Result<(), sqlx::Error> {
-    sqlx::query_scalar::<_, i32>("SELECT 1")
-        .fetch_one(pool)
-        .await
-        .map(|_| ())
+    sqlx::query("SELECT 1").execute(pool).await?;
+    Ok(())
 }
