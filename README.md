@@ -1,4 +1,4 @@
-Irori is a PET queue system based on Yy's Irori, which was written in Go and was itself inspired by Elixir's Oban.
+Irori is a pet project: a Postgres-driven queue system based on `Yy`'s Irori, which was written in Go and was itself inspired by Elixir Oban.
 
 `\d irori`
 
